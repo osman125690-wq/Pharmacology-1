@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Pharmacology - بنك الأسئلة (اختر + صح/خطأ)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a1a2e 0%, #0d2b3e 100%);
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', sans-serif;
+            color: #eef4ff;
+            padding: 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .main-btn, .stage-btn, .nav-btn {
+            background: #1e5a7a;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .stage-btn { background: #0e3752; }
+        .back-btn { background: #3a6b47; border: none; padding: 10px 20px; border-radius: 30px; color: white; cursor: pointer; margin-bottom: 15px; display: inline-block; }
+        .quiz-card { background: #0b1e2c; border-radius: 20px; padding: 20px; border: 1px solid #2b5c7c; margin-top: 20px; display: none; }
+        .quiz-card.active { display: block; }
+        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 20px; border-bottom: 1px solid #2c6285; padding-bottom: 10px; line-height: 1.6; }
+        .option-item { background: #0e2638; border-radius: 15px; padding: 12px; margin: 8px 0; border: 1px solid #2d6385; cursor: pointer; }
+        .option-correct { background: #10b981; border-color: #10b981; }
+        .option-wrong { background: #ef4444; border-color: #ef4444; }
+        .feedback { background: #021a28; border-radius: 12px; padding: 12px; margin: 10px 0; border-right: 4px solid #3b82f6; }
+        .feedback.correct { border-right-color: #10b981; background: #06212e; }
+        .feedback.wrong { border-right-color: #ef4444; background: #1f1a2e; }
+        .score-board { background: #071e2c; padding: 5px 15px; border-radius: 25px; display: inline-block; margin-bottom: 15px; }
+        .nav-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .nav-btn { flex: 1; }
+        .hidden { display: none; }
+        .small-back { background: #3a6b47; border: none; padding: 5px 12px; border-radius: 20px; color: white; cursor: pointer; font-size: 12px; margin-bottom: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="mainMenu">
+        <div style="text-align:center; margin-bottom:20px;"><h2>💊 Pharmacology - بنك الأسئلة</h2></div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button class="main-btn" id="mcqBtn">📖 اختر الإجابة الصحيحة</button>
+            <button class="main-btn" id="tfBtn">✅ صح / خطأ</button>
+        </div>
+    </div>
+
+    <div id="stagesMenu" class="hidden">
+        <button class="back-btn" id="backToMainBtn">🏠 رجوع للرئيسية</button>
+        <div id="stagesList" style="margin-top:20px; text-align:center;"></div>
+    </div>
+
+    <div id="quizArea" class="quiz-card">
+        <button class="small-back" id="backToStagesBtn">🔙 رجوع للمراحل</button>
+        <div class="score-board" id="scoreDisplay">⭐ 0/0</div>
+        <div class="question-text" id="questionText"></div>
+        <div id="optionsDiv"></div>
+        <div id="feedbackDiv"></div>
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn">◀ السابق</button>
+            <button class="nav-btn" id="nextBtn">التالي ▶</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===================== أسئلة الاختيار من متعدد (MCQ) =====================
+const mcqData = [
+    // أسئلة من امتحان 2024
+    { text: "Eye drops are examples of which route of drug administration?", options: ["Inhalation", "Intravenous injection", "Rectal Administration", "Topical Application"], correct: "Topical Application", exp: "قطرات العين توضع موضعياً على العين" },
+    { text: "One of the following is a therapeutic use of aspirin:", options: ["Analgesic", "Antipyretic", "Anti-inflammatory", "All of the above"], correct: "All of the above", exp: "الأسبرين مسكن، خافض للحرارة، ومضاد للالتهاب" },
+    { text: "One of the following dosage forms used for parenteral injection:", options: ["Tablets", "Capsules", "Pills", "Vials"], correct: "Vials", exp: "القوارير والأمبولات تستخدم للحقن الوريدي" },
+    { text: "One of the following is indications of nitrates use:", options: ["Angina pectoris", "Acute pulmonary edema", "Congestive heart failure", "All of the above"], correct: "All of the above", exp: "النترات تستخدم لكل من: الذبحة الصدرية، الوذمة الرئوية، قصور القلب" },
+    { text: "Injection of drugs under the skin is called:", options: ["Intradermal", "Subcutaneous", "Intrathecal", "Intramuscular"], correct: "Subcutaneous", exp: "الحقن تحت الجلد يسمى Subcutaneous (SC)" },
+    // أسئلة من ملف الفارماكولوجي
+    { text: "Which of the following is a route of drug administration through the alimentary tract (Entral)?", options: ["Intravenous (IV)", "Intramuscular (IM)", "Sublingual", "Intradermal (ID)"], correct: "Sublingual", exp: "الطرق المعوية تشمل: Oral, Sublingual, Rectal" },
+    { text: "Which of the following is a Parenteral route of drug administration?", options: ["Oral", "Rectal", "Intravenous (IV)", "Sublingual"], correct: "Intravenous (IV)", exp: "الطرق غير المعوية (Parenteral) تشمل: IV, IM, SC, ID, إلخ" },
+    { text: "Intradermal (ID) injection is given between:", options: ["Muscle and bone", "Dermis and epidermis", "Under the skin", "Into the vein"], correct: "Dermis and epidermis", exp: "الحقن داخل الجلد يكون بين الأدمة والبشرة، مثال: اختبار BCG" },
+    { text: "Subcutaneous (SC) injection is given:", options: ["Into the muscle", "Into the vein", "Under the skin", "Between dermis and epidermis"], correct: "Under the skin", exp: "الحقن تحت الجلد (SC) مثال: الأنسولين" },
+    { text: "Intrathecal injection is given into:", options: ["Subarachnoid space", "Peritoneal cavity", "Joint space", "Epidermis"], correct: "Subarachnoid space", exp: "الحقن داخل النخاع (Intrathecal) يستخدم للتخدير الشوكي" },
+    { text: "Enteric-coated tablets are designed to:", options: ["Dissolve in the stomach", "Dissolve in the intestine", "Dissolve under the tongue", "Be chewed"], correct: "Dissolve in the intestine", exp: "الأقراص المغلفة معوياً تذوب في الأمعاء لتجنب تهيج المعدة" },
+    { text: "Hard gelatin capsules contain:", options: ["Liquid drugs", "Powdered drugs", "Gases", "Suspensions"], correct: "Powdered drugs", exp: "الكبسولات الجيلاتينية الصلبة تحتوي على أدوية مسحوقة" },
+    { text: "Flexible gelatin capsules contain:", options: ["Powdered drugs", "Liquid drugs", "Tablets", "Gases"], correct: "Liquid drugs", exp: "الكبسولات الجيلاتينية المرنة تحتوي على سائل" },
+    { text: "Syrup is a:", options: ["Suspension", "Concentrated aqueous solution of sugar", "Emulsion", "Powder"], correct: "Concentrated aqueous solution of sugar", exp: "الشراب هو محلول مائي مركز من السكر" },
+    { text: "Emulsion is:", options: ["A solution", "A powder", "Insoluble liquids suspended in water", "A tablet form"], correct: "Insoluble liquids suspended in water", exp: "المستحلب هو سوائل غير قابلة للذوبان معلقة في الماء" },
+    { text: "Which of the following is a side effect of Atropine?", options: ["Diarrhea", "Bradycardia", "Urine retention", "Hypotension"], correct: "Urine retention", exp: "من الآثار الجانبية للأتروبين: احتباس البول، إمساك، تسرع القلب، تشوش الرؤية" },
+    { text: "Atropine can cause:", options: ["Constipation", "Diarrhea", "Vomiting", "Nausea"], correct: "Constipation", exp: "الأتروبين يسبب إمساك بسبب ارتخاء العضلات الملساء" },
+    { text: "Atropine is contraindicated in patients with:", options: ["Asthma", "Glaucoma", "Diabetes", "Hypertension"], correct: "Glaucoma", exp: "موانع استخدام الأتروبين: الجلوكوما، ارتفاع ضغط الدم، كبار السن من الرجال" },
+    { text: "Physiological antagonism of histamine is achieved by:", options: ["Antihistaminics", "Adrenaline", "Atropine", "Penicillin"], correct: "Adrenaline", exp: "الأدرينالين يسبب توسع الأوعية وتوسع الشعب الهوائية مضاداً فعلياً للهيستامين" },
+    { text: "Competitive antagonists of histamine are called:", options: ["Antibiotics", "Antihistaminics", "Antacids", "Analgesics"], correct: "Antihistaminics", exp: "مضادات الهيستامين تتنافس مع الهيستامين على المستقبلات" },
+    { text: "Mechanism of action of nitrates involves:", options: ["Constriction of blood vessels", "Direct relaxation of blood vessels and smooth muscles", "Stimulation of heart", "Inhibition of platelets"], correct: "Direct relaxation of blood vessels and smooth muscles", exp: "النترات تسبب ارتخاء مباشر للأوعية الدموية والعضلات الملساء" },
+    { text: "Nitrates are indicated for:", options: ["Hypertension only", "Angina pectoris", "Asthma", "Diabetes"], correct: "Angina pectoris", exp: "من دواعي استعمال النترات: الذبحة الصدرية، الوذمة الرئوية الحادة، قصور القلب" },
+    { text: "A common side effect of nitrates is:", options: ["Constipation", "Throbbing headache", "Bradycardia", "Diarrhea"], correct: "Throbbing headache", exp: "من الآثار الجانبية للنترات: صداع نابض، احمرار، دوخة، انخفاض ضغط الدم" },
+    { text: "Penicillins are:", options: ["Bacteriostatic", "Bactericidal", "Antiviral", "Antifungal"], correct: "Bactericidal", exp: "البنسلينات هي أدوية مبيدة للجراثيم" },
+    { text: "Penicillins act by:", options: ["Inhibiting protein synthesis", "Interfering with bacterial cell wall synthesis", "Inhibiting DNA synthesis", "Blocking folate synthesis"], correct: "Interfering with bacterial cell wall synthesis", exp: "البنسلينات تثبط نمو البكتيريا بالتدخل في تخليق جدار الخلية" },
+    { text: "Benzathine penicillin G is given:", options: ["Orally daily", "Intramuscularly every 3-4 weeks", "Intravenously", "Topically"], correct: "Intramuscularly every 3-4 weeks", exp: "حقنة عضلية واحدة كل 3-4 أسابيع للوقاية من الحمى الروماتيزمية" },
+    { text: "Penicillin V has:", options: ["Long duration of action", "Short duration of action", "No action", "Topical action only"], correct: "Short duration of action", exp: "البنسلين V له مدة تأثير قصيرة" },
+    { text: "Which of the following is used to treat peptic ulcer as a proton pump inhibitor?", options: ["Ranitidine", "Omeprazole", "Atropine", "Carbenoxalone"], correct: "Omeprazole", exp: "أوميبرازول هو مثبط مضخة البروتون" },
+    { text: "H2-receptor antagonists include:", options: ["Omeprazole", "Misoprostol", "Ranitidine", "Atropine"], correct: "Ranitidine", exp: "الرانيتيدين والファモتيدين من مضادات مستقبلات H2" },
+    { text: "Mucosal protective agents for peptic ulcer include:", options: ["Omeprazole", "Ranitidine", "Carbenoxalone", "Aspirin"], correct: "Carbenoxalone", exp: "كاربينوكسالون وسانيفات من عوامل حماية الغشاء المخاطي" },
+    { text: "Prostaglandin analog used in peptic ulcer is:", options: ["Omeprazole", "Misoprostol", "Ranitidine", "Atropine"], correct: "Misoprostol", exp: "الميزوبروستول هو نظير البروستاجلاندين" },
+    { text: "Which of the following is a Beta-Lactamase resistant penicillin?", options: ["Penicillin G", "Penicillin V", "Methicillin", "Amoxicillin"], correct: "Methicillin", exp: "الميثيسيلين والنافيسيلين من البنسلينات المقاومة لبيتا لاكتاماز" },
+    { text: "Procaine penicillin is given:", options: ["Orally", "Intramuscularly", "Intravenously", "Topically"], correct: "Intramuscularly", exp: "البروكايين بنسلين يعطى عضلياً بمقدار 600,000 وحدة" }
+];// ===================== أسئلة صح/خطأ =====================
+const tfData = [
+    // أسئلة من امتحان 2024
+    { text: "Adrenaline is used to stop local bleeding as in cases of epistaxis (nasal bleeding).", correct: true, exp: "الأدرينالين يستخدم لوقف النزيف الموضعي مثل نزيف الأنف" },
+    { text: "Atropine is used in preanesthetic medication to decrease the respiratory secretion and dilates bronchi.", correct: true, exp: "الأتروبين يستخدم قبل التخدير لتقليل الإفرازات وتوسيع الشعب الهوائية" },
+    { text: "Aspirin has anti-inflammatory effect.", correct: true, exp: "الأسبرين له تأثير مضاد للالتهاب" },
+    { text: "Morphine is not used in postoperative pain treatment.", correct: false, exp: "المورفين يستخدم لعلاج الألم بعد العمليات الجراحية" },
+    { text: "Penicillin inhibit bacterial protein synthesis.", correct: false, exp: "البنسلين يثبط تخليق جدار الخلية وليس تخليق البروتين" },
+    // أسئلة من ملف الفارماكولوجي
+    { text: "Intravenous (IV) is a Parenteral route of drug administration.", correct: true, exp: "نعم، IV من الطرق غير المعوية (Parenteral)" },
+    { text: "Sublingual route is considered Parenteral.", correct: false, exp: "تحت اللسان من الطرق المعوية (Entral)" },
+    { text: "Intradermal injection is given between dermis and epidermis.", correct: true, exp: "نعم، مثال: اختبار BCG" },
+    { text: "Subcutaneous injection is given into the muscle.", correct: false, exp: "تحت الجلد (SC) يعطى تحت الجلد وليس في العضل" },
+    { text: "Enteric-coated tablets dissolve in the stomach.", correct: false, exp: "الأقراص المغلفة معوياً تذوب في الأمعاء" },
+    { text: "Hard gelatin capsules contain powdered drugs.", correct: true, exp: "الكبسولات الصلبة تحتوي على مسحوق" },
+    { text: "Syrup is a concentrated aqueous solution of sugar.", correct: true, exp: "الشراب هو محلول مائي مركز من السكر" },
+    { text: "Emulsion is a solution where liquids are dissolved in water.", correct: false, exp: "المستحلب هو سوائل غير قابلة للذوبان معلقة في الماء" },
+    { text: "Atropine causes diarrhea.", correct: false, exp: "الأتروبين يسبب إمساك، ليس إسهال" },
+    { text: "Atropine can cause urine retention in elderly men with prostatic enlargement.", correct: true, exp: "نعم، من الآثار الجانبية للأتروبين احتباس البول" },
+    { text: "Atropine is contraindicated in glaucoma.", correct: true, exp: "نعم، الجلوكوما من موانع استخدام الأتروبين" },
+    { text: "Adrenaline is a physiological antagonist of histamine.", correct: true, exp: "الأدرينالين يسبب توسع الأوعية وتوسع الشعب الهوائية" },
+    { text: "Antihistaminics are competitive antagonists of histamine.", correct: true, exp: "نعم، تتنافس مع الهيستامين على المستقبلات" },
+    { text: "Nitrates cause constriction of blood vessels.", correct: false, exp: "النترات تسبب ارتخاء الأوعية الدموية (توسيع)" },
+    { text: "Nitrates are used to treat angina pectoris.", correct: true, exp: "نعم، الذبحة الصدرية من دواعي استعمال النترات" },
+    { text: "Penicillins are bacteriostatic drugs.", correct: false, exp: "البنسلينات مبيدة للجراثيم (Bactericidal)" },
+    { text: "Penicillins inhibit bacterial cell wall synthesis.", correct: true, exp: "نعم، تتدخل في تخليق جدار الخلية البكتيرية" },
+    { text: "Benzathine penicillin G is absorbed rapidly from IM injection.", correct: false, exp: "يمتص ببطء شديد من الحقن العضلي" },
+    { text: "Omeprazole is a proton pump inhibitor.", correct: true, exp: "نعم، يستخدم لعلاج القرحة" },
+    { text: "Ranitidine is a proton pump inhibitor.", correct: false, exp: "الرانيتيدين هو مضاد لمستقبلات H2" },
+    { text: "Misoprostol is a prostaglandin analog.", correct: true, exp: "نعم، يستخدم لعلاج القرحة" },
+    { text: "Methicillin is resistant to Beta-Lactamase.", correct: true, exp: "نعم، من البنسلينات المقاومة للبيتا لاكتاماز" },
+    { text: "Procaine penicillin is given orally.", correct: false, exp: "يعطى عضلياً (IM)" },
+    { text: "Atropine causes tachycardia.", correct: true, exp: "نعم، من الآثار الجانبية تسرع القلب" }
+];// ===================== تقسيم المراحل =====================
+// MCQ: 33 سؤال → 15 / 10 / 8
+function getMCQStage(stage) {
+    let copy = [...mcqData];
+    if (stage === 1) return copy.slice(0, 15);
+    if (stage === 2) return copy.slice(15, 25);
+    return copy.slice(25, 33);
+}
+// True/False: 29 سؤال → 15 / 10 / 4
+function getTFStage(stage) {
+    let copy = [...tfData];
+    if (stage === 1) return copy.slice(0, 15);
+    if (stage === 2) return copy.slice(15, 25);
+    return copy.slice(25, 29);
+}
+
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+// ===================== المتغيرات =====================
+let currentList = [], currentIndex = 0, currentType = "", currentStage = 0;
+let userAnswers = [], answered = false;
+
+function backToMain() {
+    document.getElementById("mainMenu").classList.remove("hidden");
+    document.getElementById("stagesMenu").classList.add("hidden");
+    document.getElementById("quizArea").classList.remove("active");
+    currentList = []; currentIndex = 0; userAnswers = []; answered = false;
+}
+
+function backToStages() {
+    document.getElementById("quizArea").classList.remove("active");
+    document.getElementById("stagesMenu").classList.remove("hidden");
+    currentList = []; currentIndex = 0; userAnswers = []; answered = false;
+}
+
+function showStages(type) {
+    currentType = type;
+    let html = "";
+    if (type === "mcq") {
+        html = `<button class="stage-btn" onclick="startStage(1, 'mcq')">🎯 المرحلة 1 (15 سؤال)</button>
+                <button class="stage-btn" onclick="startStage(2, 'mcq')">⭐ المرحلة 2 (10 سؤال)</button>
+                <button class="stage-btn" onclick="startStage(3, 'mcq')">🏆 المرحلة 3 (8 سؤال)</button>`;
+    } else {
+        html = `<button class="stage-btn" onclick="startStage(1, 'tf')">🎯 المرحلة 1 (15 سؤال)</button>
+                <button class="stage-btn" onclick="startStage(2, 'tf')">⭐ المرحلة 2 (10 سؤال)</button>
+                <button class="stage-btn" onclick="startStage(3, 'tf')">🏆 المرحلة 3 (4 سؤال)</button>`;
+    }
+    document.getElementById("stagesList").innerHTML = html;
+    document.getElementById("mainMenu").classList.add("hidden");
+    document.getElementById("stagesMenu").classList.remove("hidden");
+}
+
+function startStage(stage, type) {
+    currentStage = stage;
+    if (type === "mcq") currentList = shuffleArray(getMCQStage(stage));
+    else currentList = shuffleArray(getTFStage(stage));
+    currentIndex = 0; userAnswers = []; answered = false;
+    document.getElementById("stagesMenu").classList.add("hidden");
+    renderQuiz();
+}
+
+function renderQuiz() {
+    if (currentIndex >= currentList.length) {
+        let correct = 0;
+        for (let i = 0; i < userAnswers.length; i++) if (userAnswers[i] && userAnswers[i].correct) correct++;
+        let wrongList = "";
+        for (let i = 0; i < userAnswers.length; i++) {
+            let a = userAnswers[i];
+            if (a && !a.correct) {
+                wrongList += `<li style="margin-bottom:10px;"><strong>${currentList[i].text}</strong><br>✅ الإجابة الصحيحة: ${a.correctAns}<br>📘 ${a.exp}</li>`;
+            }
+        }
+        let wrongSection = wrongList ? `<div style="background:#071e2c; padding:15px; border-radius:15px; margin-top:15px;"><h3>❌ الأخطاء:</h3><ul style="list-style:none;">${wrongList}</ul></div>` : "<div style='background:#06212e; padding:15px; border-radius:15px; margin-top:15px;'>🎉 لا توجد أخطاء! إتقان رائع 🎉</div>";
+        document.getElementById("quizArea").innerHTML = `<button class="small-back" onclick="backToStages()">🔙 رجوع للمراحل</button>
+            <div style="text-align:center"><h2>🎉 انتهى الاختبار</h2><p>درجتك: ${correct}/${currentList.length}</p>${wrongSection}</div>`;
+        document.getElementById("quizArea").classList.add("active");
+        return;
+    }
+    let q = currentList[currentIndex];
+    let correctCount = 0;
+    for (let i = 0; i < userAnswers.length; i++) if (userAnswers[i] && userAnswers[i].correct) correctCount++;
+    document.getElementById("scoreDisplay").innerHTML = `⭐ ${correctCount}/${currentList.length}`;
+    document.getElementById("questionText").innerHTML = (currentIndex + 1) + ". " + q.text;
+    
+    if (currentType === "mcq") {
+        let optsHtml = "";
+        for (let i = 0; i < q.options.length; i++) {
+            let opt = q.options[i];
+            optsHtml += `<div class="option-item" onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}', '${q.correct.replace(/'/g, "\\'")}', '${q.exp.replace(/'/g, "\\'")}')">${opt}</div>`;
+        }
+        document.getElementById("optionsDiv").innerHTML = optsHtml;
+    } else {
+        let optsHtml = `<div class="option-item" onclick="checkTF(this, true, ${q.correct}, '${q.exp.replace(/'/g, "\\'")}')">✅ صح (True)</div>
+                        <div class="option-item" onclick="checkTF(this, false, ${q.correct}, '${q.exp.replace(/'/g, "\\'")}')">❌ خطأ (False)</div>`;
+        document.getElementById("optionsDiv").innerHTML = optsHtml;
+    }
+    
+    document.getElementById("feedbackDiv").innerHTML = "";
+    if (userAnswers[currentIndex]) {
+        let a = userAnswers[currentIndex];
+        document.getElementById("feedbackDiv").innerHTML = `<div class="feedback ${a.correct ? 'correct' : 'wrong'}"><strong>${a.correct ? '✅ صحيح' : '❌ خطأ'}</strong><br>📘 ${a.exp}</div>`;
+        answered = true;
+    } else { answered = false; }
+    document.getElementById("quizArea").classList.add("active");
+}
+
+function checkMCQ(element, selected, correct, exp) {
+    if (answered) return;
+    let isCorrect = (selected === correct);
+    let allOpts = document.querySelectorAll("#optionsDiv .option-item");
+    for (let i = 0; i < allOpts.length; i++) allOpts[i].classList.remove("option-correct", "option-wrong");
+    if (isCorrect) {
+        element.classList.add("option-correct");
+    } else {
+        element.classList.add("option-wrong");
+        for (let i = 0; i < allOpts.length; i++) {
+            if (allOpts[i].innerText === correct) allOpts[i].classList.add("option-correct");
+        }
+    }
+    userAnswers[currentIndex] = { correct: isCorrect, exp: exp, correctAns: correct };
+    document.getElementById("feedbackDiv").innerHTML = `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}"><strong>${isCorrect ? '✅ صحيح' : '❌ خطأ'}</strong><br>📘 الإجابة الصحيحة: ${correct}<br>${exp}</div>`;
+    answered = true;
+}
+
+function checkTF(element, userBool, correct, exp) {
+    if (answered) return;
+    let isCorrect = (userBool === correct);
+    let allOpts = document.querySelectorAll("#optionsDiv .option-item");
+    for (let i = 0; i < allOpts.length; i++) allOpts[i].classList.remove("option-correct", "option-wrong");
+    if (isCorrect) {
+        element.classList.add("option-correct");
+    } else {
+        element.classList.add("option-wrong");
+        for (let i = 0; i < allOpts.length; i++) {
+            if ((allOpts[i].innerText.includes("صح") && correct === true) || (allOpts[i].innerText.includes("خطأ") && correct === false)) {
+                allOpts[i].classList.add("option-correct");
+            }
+        }
+    }
+    userAnswers[currentIndex] = { correct: isCorrect, exp: exp, correctAns: correct ? "صح (True)" : "خطأ (False)" };
+    document.getElementById("feedbackDiv").innerHTML = `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}"><strong>${isCorrect ? '✅ صحيح' : '❌ خطأ'}</strong><br>📘 الإجابة الصحيحة: ${correct ? "صح (True)" : "خطأ (False)"}<br>${exp}</div>`;
+    answered = true;
+}
+
+function moveNext() {
+    if (!answered) {
+        document.getElementById("feedbackDiv").innerHTML = '<div class="feedback wrong"><strong>⚠️ تنبيه</strong><br>الرجاء الإجابة على السؤال أولاً</div>';
+        return;
+    }
+    if (currentIndex + 1 < currentList.length) { currentIndex++; answered = false; renderQuiz(); }
+    else { currentIndex++; renderQuiz(); }
+}
+function movePrev() { if (currentIndex > 0) { currentIndex--; answered = false; renderQuiz(); } }
+
+// ===================== ربط الأزرار =====================
+document.getElementById("mcqBtn").onclick = () => showStages("mcq");
+document.getElementById("tfBtn").onclick = () => showStages("tf");
+document.getElementById("backToMainBtn").onclick = backToMain;
+document.getElementById("backToStagesBtn").onclick = backToStages;
+document.getElementById("nextBtn").onclick = moveNext;
+document.getElementById("prevBtn").onclick = movePrev;
+
+window.backToMain = backToMain;
+window.backToStages = backToStages;
+window.showStages = showStages;
+window.startStage = startStage;
+window.checkMCQ = checkMCQ;
+window.checkTF = checkTF;
+</script>
+</body>
+</html>
